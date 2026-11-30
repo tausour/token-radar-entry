@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span>TOKEN RADAR</div>
+  <p class="tag">Which pre-token protocol is worth farming next — and what to do about it.</p>
+  <div class="stats" id="stats"></div>
+</header>
+<nav class="tabs">
+  <button id="tab-board" class="tab on">Ranked board</button>
+  <button id="tab-live" class="tab">Live tokens (already trading)</button>
+  <button id="tab-model" class="tab">How the value is scored</button>
+</nav>
+<section class="controls" id="controls">
+  <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search protocols">
+  <select id="set" aria-label="Protocol set">
+    <option value="all">All ranked protocols</option>
+    <option value="watchlist">Watchlist only (TVL ≥ $50M, no token)</option>
+    <option value="early">Early finds (below the watchlist floor)</option>
+  </select>
+  <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+  <select id="sort" aria-label="Sort by">
+    <option value="implied">Sort: implied value</option>
+    <option value="tvl">Sort: TVL</option>
+    <option value="growth">Sort: 7-day growth</option>
+    <option value="age">Sort: oldest first</option>
+  </select>
+</section>
+<main id="view"></main>
+<footer class="foot" id="foot"></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
