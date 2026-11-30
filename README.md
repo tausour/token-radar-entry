@@ -44,3 +44,20 @@ A static page with no network and no framework: a sortable, filterable ranked bo
 From the kit's own directory, run the site's pre-submit checks on this repository and the transcripts you will upload:
 
     node cli/makefun.mjs check --kit . --repo <this repository> --transcripts transcripts.tar.gz
+
+Before submitting, check the pushed commit on GitHub really contains every
+file in this list — a local `check` passing does not prove the pushed commit
+is complete. One submission was already refused (run_completes, exit 1)
+because the pushed commit was missing `screenshots/`: the push tool cannot
+upload binary PNGs, so the three screenshots must be uploaded to the
+repository another way (for example GitHub's web file upload) and the commit
+verified on github.com before submitting.
+
+Required files in the submitted commit:
+
+- `main.ts`, `lib/model.ts`, `vendor/makefun-board.ts`
+- `dashboard/index.html`, `dashboard/app.css`, `dashboard/app.js`
+- `screenshots/1-board.png` (sha256 655654ff28a58ef01138bf788749572317b0a0295ff5542d988cfb258e70e904)
+- `screenshots/2-detail.png` (sha256 a2a8c47a27304038932b386a569b8f3a2417b3add4095d0ee1ccbf2ad964831c)
+- `screenshots/3-filtered.png` (sha256 8b5f46547aed36d4f2065b311e5a55a2207847239829af181eeb84c3a116b121)
+- `LICENSE`, `README.md`

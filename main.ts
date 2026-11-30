@@ -44,6 +44,32 @@ if (!existsSync(inputFile)) {
 }
 const out = arg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
+// Fail fast on the files the run cannot do without: the dashboard page and
+// the three screenshots are part of the entry, and a run that only discovers
+// them missing after writing board.json would leave a half-written /output
+// behind. This bit us once: a GitHub commit that dropped screenshots/
+// (binary files the push tool could not upload) failed the grader with
+// exit 1, so check here, before any output is written.
+if (!existsSync(join(here, 'dashboard', 'index.html'))) {
+  process.stderr.write('token radar: dashboard/index.html is missing: the page the judge reads is part of the entry\n');
+  process.exit(1);
+}
+const shotNames = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((n) => !n.startsWith('.')).sort()
+  : [];
+if (shotNames.length < 3) {
+  process.stderr.write(
+    `token radar: screenshots/ holds ${shotNames.length} image${shotNames.length === 1 ? '' : 's'} in this repository (${shotNames.join(', ') || 'none'}): hand in 3, the board, a detail view and a filtered view — check the pushed commit really contains screenshots/1-board.png, screenshots/2-detail.png and screenshots/3-filtered.png\n`,
+  );
+  process.exit(1);
+}
+for (const name of shotNames) {
+  if (!IMAGE_NAME.test(name)) {
+    process.stderr.write(`token radar: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
+    process.exit(1);
+  }
+}
+
 const snapshot = parseSnapshot(readFileSync(inputFile, 'utf8'));
 const { board, radar } = buildRadar(snapshot);
 const issue = boardIssue(board, snapshot);
@@ -55,12 +81,6 @@ if (issue !== null) {
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
 writeFileSync(join(out, 'data.js'), dataScript(radar));
-
-// The page is the entry the judge reads: refuse a run whose dashboard is missing its page.
-if (!existsSync(join(here, 'dashboard', 'index.html'))) {
-  process.stderr.write('token radar: dashboard/index.html is missing: the page the judge reads is part of the entry\n');
-  process.exit(1);
-}
 
 /** Copy one directory's regular files into `to`, skipping names that start with a dot. */
 function copyFiles(from: string, to: string): string[] {
@@ -79,16 +99,8 @@ function copyFiles(from: string, to: string): string[] {
 
 copyFiles(join(here, 'dashboard'), join(out, 'dashboard'));
 const shots = copyFiles(join(here, 'screenshots'), join(out, 'screenshots'));
-if (shots.length < 3) {
-  process.stderr.write(`token radar: screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and a filtered view\n`);
-  process.exit(1);
-}
-for (const name of shots) {
-  if (!IMAGE_NAME.test(name)) {
-    process.stderr.write(`token radar: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
-    process.exit(1);
-  }
-}
+// (Count and names were already checked up front, before any output was
+// written, so a missing screenshots/ can no longer fail the run here.)
 
 // The dossier is written last: the scorer rebuilds it from this /output and compares bytes.
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
